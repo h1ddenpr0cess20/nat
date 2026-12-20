@@ -45,6 +45,10 @@ export function loadConfig(env = process.env) {
 
   return {
     port: Number(env.PORT) || 5173,
+    /** Empty means this machine only, unless the server was started with --https. */
+    host: env.HOST || '',
+    /** Names this server may be reached by besides localhost and its addresses. */
+    allowedHosts: (env.ALLOWED_HOSTS || '').split(',').map((h) => h.trim()).filter(Boolean),
     apiKey: env.XAI_API_KEY,
     realtimeUrl: env.XAI_REALTIME_URL || 'wss://api.x.ai/v1/realtime',
     defaultModel,
