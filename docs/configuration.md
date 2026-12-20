@@ -13,6 +13,8 @@ Both `npm run dev` and `npm start` read `.env`.
 | `MEMORY` | `true` | The `remember` and `forget` tools, and the memory block in the prompt |
 | `XAI_MCP_SERVERS` | — | JSON array of remote MCP servers, or put it in `mcp.json` |
 | `PORT` | `5173` | |
+| `HOST` | this machine only | Set it (e.g. `0.0.0.0`) to listen on the network without `--https`; the Docker image sets it |
+| `ALLOWED_HOSTS` | — | Comma-separated names this server may be reached by besides `localhost` and IP addresses |
 | `SSL_KEY`, `SSL_CERT` | — | Paths to a real certificate; `npm start` then serves HTTPS |
 
 ## On a phone

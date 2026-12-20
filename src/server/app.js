@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 import { createApiMiddleware } from './api.js';
 import { loadConfig } from './config.js';
+import { refuseUpgrade, sameOrigin } from './origin.js';
 import { createRealtimeProxy } from './realtime.js';
 import { createStaticMiddleware } from './static.js';
 
@@ -38,6 +39,11 @@ export function createApp(config = loadConfig(), { root = DIST, tls = null } = {
 
   server.on('upgrade', (req, socket, head) => {
     if (req.url.split('?')[0] !== REALTIME_PATH) return socket.destroy();
+    /**
+     * The same-origin policy does not apply to WebSockets, so without this any
+     * page in any other tab could open the call socket and talk on our key.
+     */
+    if (!sameOrigin(req, config)) return refuseUpgrade(socket);
     realtime.handleUpgrade(req, socket, head);
   });
 

@@ -1,3 +1,4 @@
+import { allowedHost, hostOf } from './origin.js';
 import { toolCatalog } from './tools.js';
 
 function sendJSON(res, status, body) {
@@ -9,6 +10,16 @@ export function createApiMiddleware(config) {
   return function api(req, res, next) {
     const path = req.url.split('?')[0];
     if (!path.startsWith('/api/')) return next();
+
+    /**
+     * The name the request was sent to is checked on every route, whatever the
+     * method, so a DNS-rebinding page cannot use this API either.
+     */
+    if (!allowedHost(hostOf(req), config.allowedHosts)) {
+      console.warn(`api: refused ${req.method} ${path} — host ${hostOf(req) ?? 'none'} is not this machine`
+        + ' (add it to ALLOWED_HOSTS if it is)');
+      return sendJSON(res, 403, { error: 'that host is not this machine' });
+    }
 
     if (path === '/api/config' && req.method === 'GET') {
       return sendJSON(res, 200, {
